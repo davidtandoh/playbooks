@@ -46,6 +46,8 @@ A practical, opinionated guide for designing cross-session memory and post-sessi
 ## Sources
 
 - Arjun Kumar / Hatchery — [The bitter lesson for agent memory](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory) (2026-12-02)
+- Alan Zhang, Abhishek Govindarasu, Andrew Li / Judgment Labs — [TrajectoryStore: Agent data has a new form](https://www.judgmentlabs.ai/blogs/trajectorystore) (2026-12-02)
+- Dosu — [Seshi (open-source coding-agent session capture, redaction, and search)](https://github.com/dosu-ai/seshi) (MIT)
 - Richard Sutton — [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html) (2019)
 - Companion playbooks: [Building AI Agents](../building-ai-agents.md) (within-session context editing and compaction) and [Building Reliable Agents](../building-reliable-agents.md) (observability, token economics, and memory hygiene)
 
@@ -58,7 +60,7 @@ A practical, opinionated guide for designing cross-session memory and post-sessi
 1. **Raw event logs + closed-loop search** (SQL / FTS5 / BM25) beat specialized vector/graph memory stores on both accuracy and cost, and scale up as models get smarter `[verified]`.
 2. **Pre-digested "dreaming" wikis help smaller/mid-tier models, not frontier models** — early compression discards task-relevant detail before future queries are known `[verified]`.
 3. **Structure memory like a CPU cache hierarchy:** **L0** hot cache (zero-hop cited facts/rules with invalidation), **L1** high-scent index (one-hop pointers into sessions), and **L2** lossless append-only event log `[verified]`.
-4. **Separate recall from telemetry:** verbatim session logs power agent recall; OpenTelemetry / MLflow traces measure operational SLIs (latency, errors, retries, cost) `[practice]`.
+4. **Separate recall from telemetry and deduplicate trajectories:** verbatim, content-addressed session logs power agent recall and long-term storage; OTLP trace stores measure operational SLIs (latency, errors, retries, cost) `[practice]`.
 
 ## 1. The Bitter Lesson applied to agent memory
 
@@ -101,6 +103,18 @@ flowchart TB
 | **L1 — Index** | 1 | Provide high *information scent* so searchers find the right log slice in 1–2 hops instead of giving up | FTS5/BM25 index, dated episode summaries, curated KB pages linking to session IDs | Optimize for scent (exact identifiers, error strings, date ranges, links back to L2) `[verified]` |
 | **L2 — Event Log** | 2+ | Lossless source of truth; defer compression until the actual query arrives | Append-only redacted session transcripts (JSONL / SQLite) archived to cheap disk | Never expire silently while keeping only lossy summaries; redact secrets at ingress `[practice]` |
 
+### Why standard OTel spans bloat L2 storage (TrajectoryStore, Dec 2026) `[verified]`
+
+Standard OpenTelemetry tracing stores each LLM call's full accumulated chat history as a span attribute (`gen_ai.input.messages`). Because long-horizon coding agents resend prior turns on every call, **~98% of stored message bytes are quadratic duplicates** `[verified]`.
+
+| Storage model (79,360 coding-agent LLM calls / 1 week) | 1-week size | 1-month size | Search data read / SQL time | Exact per-call context after compaction/edits? |
+| --- | --- | --- | --- | --- |
+| **Standard OTel spans** | 92 GB | 265 GB | 406 GB / 806 s | Yes |
+| **Delta-only ("new messages only") OTel** | 2.3 GB | 7.2 GB | 70 GB / 127 s | **No** (breaks when history is compacted or edited) |
+| **Content-addressed items + per-call hash list (TrajectoryStore)** | **1.5 GB (~60× smaller)** | **4.5 GB** | **41 GB / 81 s (~10× faster)** | **Yes** |
+
+Hash every distinct message, tool call, and tool result once, and record each call as an ordered list of item hashes `[verified]`. For coding-agent teams specifically, open-source session toolkits (such as MIT-licensed [Seshi](https://github.com/dosu-ai/seshi)) illustrate the complementary boundary: **observability tools trace the agents you build; session stores capture, redact, index, and retain the sessions of the coding agents you build with** in an open storage layout exposed over MCP `[verified]`.
+
 ## 3. Minimal closed-loop retrieval tool surface
 
 Do not expose a bloated entity-graph API. Four read-only primitives are enough for multi-session recall `[verified]`:
@@ -129,7 +143,7 @@ Post-session learning loops (reflection, curation, or sleep-time consolidation) 
 
 - Never deletes or short-expires raw L2 session logs on the assumption that compiled summaries captured everything.
 - Never dumps unverified conversation chatter into L0 without source citations or a review/invalidation path.
-- Never uses OpenTelemetry/MLflow infrastructure spans as the primary recall store (raw traces are mostly transport/framework noise; keep traces for SLIs — latency, error rates, retries, cost — and verbatim transcripts for recall).
+- Never uses OpenTelemetry infrastructure spans as the primary recall store (raw traces are mostly transport/framework noise and quadratic chat-history copies; keep traces for SLIs — latency, error rates, retries, cost — and deduplicated verbatim session logs for recall).
 
 ## 5. Decision gate and production checklist
 
@@ -137,16 +151,16 @@ Post-session learning loops (reflection, curation, or sleep-time consolidation) 
 
 | Situation | Build this first | Skip for now |
 | --- | --- | --- |
-| **Frontier models + growing multi-session history** | Lossless redacted **L2** archive + closed-loop **L1** FTS5/BM25 search tools (`sessions_list/search/read`) `[verified]` | Custom vector DBs, entity graphs, automatic per-turn fact extractors |
+| **Frontier models + growing multi-session history** | Lossless redacted, content-addressed **L2** session archive + closed-loop **L1** FTS5/BM25 search tools (`sessions_list/search/read`) `[verified]` | Custom vector DBs, entity graphs, automatic per-turn fact extractors |
 | **Fast/smaller models repeating the same repo mistakes** | Tight **L0** pinned rules/skills + post-session **L0** review/invalidation loop `[verified]` | Unbounded prompt stuffing |
 | **Agents abandoning search too early on large logs** | Improve **L1** information scent (better episode titles, error-code snippets, date/repo filters) `[verified]` | Turning logs into lossy summaries that sever verbatim links |
-| **Need cost/reliability visibility across a fleet** | Central OTLP / MLflow trace store with redaction at source + retention caps `[practice]` | Mixing operational spans into agent recall prompts |
+| **Need cost/reliability visibility across a fleet** | Central OTLP trace store with redaction at source + retention caps `[practice]` | Mixing operational spans into agent recall prompts |
 
 ### Production checklist `[practice]`
 
-- [ ] **L2 retention protected:** Redacted verbatim session logs are archived durably (not auto-purged on 7-day rolling windows).
+- [ ] **L2 retention protected:** Redacted verbatim session logs are archived durably in an open, content-addressed layout (not auto-purged on 7-day rolling windows).
 - [ ] **Redaction before storage:** Secrets, tokens, and credentials are stripped before logs or traces leave the source host.
 - [ ] **Read-only, bounded search tools:** `sessions_list`, `sessions_search`, and `sessions_read` enforce strict byte/row limits and read-only access.
 - [ ] **L0 entries carry citations & expiry:** Every pinned fact, rule, or skill references its source event/PR and can be invalidated when contradicted.
 - [ ] **Proposal-first learning loop:** Post-session learning proposes L0 edits and L1 index updates for review instead of mutating live instructions silently.
-- [ ] **Operational traces separated from recall:** OTLP/MLflow spans feed SLIs, drop/error alerts, and capacity budgets, keeping recall search fast and clean.
+- [ ] **Operational traces separated from recall:** OTLP spans feed SLIs, drop/error alerts, and capacity budgets, keeping recall search fast and clean.
