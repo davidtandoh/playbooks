@@ -48,6 +48,7 @@ A practical, opinionated guide for designing cross-session memory and post-sessi
 - Arjun Kumar / Hatchery — [The bitter lesson for agent memory](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory) (2026-12-02)
 - Alan Zhang, Abhishek Govindarasu, Andrew Li / Judgment Labs — [TrajectoryStore: Agent data has a new form](https://www.judgmentlabs.ai/blogs/trajectorystore) (2026-12-02)
 - Dosu — [Seshi (open-source coding-agent session capture, redaction, and search)](https://github.com/dosu-ai/seshi) (MIT)
+- Arize AI (`@tofuadmiral`) — [Traces are the new oil (post-training small models from production traces)](https://x.com/tofuadmiral/status/2128173899632316789) (2026)
 - Richard Sutton — [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html) (2019)
 - Companion playbooks: [Building AI Agents](../building-ai-agents.md) (within-session context editing and compaction) and [Building Reliable Agents](../building-reliable-agents.md) (observability, token economics, and memory hygiene)
 
@@ -144,6 +145,15 @@ Post-session learning loops (reflection, curation, or sleep-time consolidation) 
 - Never deletes or short-expires raw L2 session logs on the assumption that compiled summaries captured everything.
 - Never dumps unverified conversation chatter into L0 without source citations or a review/invalidation path.
 - Never uses OpenTelemetry infrastructure spans as the primary recall store (raw traces are mostly transport/framework noise and quadratic chat-history copies; keep traces for SLIs — latency, error rates, retries, cost — and deduplicated verbatim session logs for recall).
+
+### Refining production traces into owned small models (Arize Alyx case study, 2026) `[verified]`
+
+Clean, verbatim traces are not only for recall and debugging — they already contain almost an entire post-training pipeline (full inputs, tool definitions, final outputs, costs, and holdout evals) `[verified]`.
+
+- **Pick one narrow, high-volume step** (classification, extraction, query generation, routing) rather than the whole agent `[verified]`.
+- **Measure the loop before blaming the model:** In Arize's 598-turn holdout, single-shot Sonnet 5 (**85.7%**, `1.7s`) beat multi-step tool-loop Sonnet 5 (**63.9%**, `6.6s`) by **>20 percentage points** and **4× speed** (human-labeled 100-turn subset: `77%` vs `50%`) because multi-step loops add handoff, retry, and give-up failure modes `[verified]`.
+- **Split by session, calibrate the grader, and favor SFT over RL first:** Holding out 15% of *sessions* (never turns, preventing leakage) and calibrating the production judge against 100 blind human labels (88–90% agreement), ~1,800 SFT examples (<$100 total spend) brought `Qwen3.5-9B` to **83.9%** (`0.9s`, `$0.002`/turn — ~15× cheaper than Sonnet 5) and `Qwen3.6-35B` to **86.2%** (`1.6s`, `<$0.001`/turn; human-labeled `84%`, ~25 min / ~$31 LoRA run). Adding GRPO nudged human scores `+3 pts` and judged scores `-0.5 pts` — SFT + a calibrated grader did almost all the work `[verified]`.
+- **Plan-before-spend workflow discipline:** Keep resumable step manifests (`post-train.json`), compute offline `plan` estimates (rows, tokens, estimated dollars with zero network calls), and require explicit `--confirm` before any spend (training or temporary eval deployment with automatic teardown) `[verified]`.
 
 ## 5. Decision gate and production checklist
 
