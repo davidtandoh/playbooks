@@ -1154,6 +1154,46 @@
     },
     {
       "applies_when": [
+        "designing a new system, schema, CLI, or operator UI before writing code",
+        "choosing domain models, wire formats, or interaction patterns across languages",
+        "replacing ad-hoc config lists or custom glue with generic, config-driven mechanisms"
+      ],
+      "key_rules": [
+        {
+          "rule": "Name the established reference pattern or codebase before writing a bespoke schema or workflow.",
+          "source": "practices/engineering-standards/reference-architectures.md#rule-of-thumb"
+        },
+        {
+          "rule": "Build generic, config- and schema-driven mechanisms; never hardcode host names, repo names, or paths in core logic.",
+          "source": "practices/engineering-standards/reference-architectures.md#rule-of-thumb"
+        },
+        {
+          "rule": "Adopt standard wire formats and descriptors (Backstage catalog-info.yaml, OpenTelemetry OTLP, JSON Schema) while keeping the implementation small.",
+          "source": "practices/engineering-standards/reference-architectures.md#cross-cutting-domain-models"
+        },
+        {
+          "rule": "Pick 1-2 reference repositories from the target language stack and follow their boundary and testing idioms.",
+          "source": "practices/engineering-standards/reference-architectures.md#per-language-reference-registry"
+        }
+      ],
+      "path": "practices/engineering-standards/reference-architectures.md",
+      "path_globs": [
+        "**/catalog-info.yaml",
+        "**/schema/**",
+        "**/docs/architecture*"
+      ],
+      "signals": [
+        "reference architecture",
+        "backstage catalog",
+        "generic design",
+        "avoid reinventing the wheel",
+        "industry pattern",
+        "per-language reference"
+      ],
+      "title": "Reference Architectures & Per-Language Patterns"
+    },
+    {
+      "applies_when": [
         "designing or changing trust boundaries in a data platform, ML platform, or service",
         "adding dependency access, credentials, recovery paths, or deployment controls",
         "reviewing overload behaviour, resilience tests, or incident readiness"

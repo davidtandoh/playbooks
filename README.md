@@ -23,6 +23,7 @@ front matter will adopt it in a separate change.
 | [Data-intensive systems](practices/engineering-standards/data-intensive-systems.md) | `architecture` `verification` `delivery-gates` `security-and-privacy` | Storage and schema decisions, replication guarantees, partitioning, isolation, retry-safe effects, batch and streams, CDC and derived data, with workload and failure checks |
 | [Domain-driven design](practices/engineering-standards/domain-driven-design.md) | `architecture` `reliability` `verification` `delivery-gates` | Model business rules and ownership with bounded contexts, small aggregates, explicit events, ports and adapters, architecture tests, and ADRs |
 | [Secure and reliable systems](practices/engineering-standards/secure-reliable-systems.md) | `architecture` `security-and-privacy` `reliability` `delivery-gates` `verification` | Least privilege, safe APIs, isolation, secret rotation, supply-chain verification, bounded recovery, safe rollouts, and incident readiness |
+| [Reference architectures and patterns](practices/engineering-standards/reference-architectures.md) | `architecture` `verification` `delivery-gates` | Curated reference OSS projects per language (Rust, TS/UI, Python, Flutter, Kotlin, Go), Backstage/OTel/SRE domain models, and generic-by-default engineering rules |
 
 ### Agent systems
 
@@ -341,6 +342,17 @@ published.
   5. Set explicit memory limits for every service and job, including runtime overhead and worker concurrency. ([source](practices/engineering-standards/performance-and-memory.md#set-service-and-job-limits))
   6. Choose the simplest structure that meets the budget and optimise only measured misses. ([source](practices/engineering-standards/performance-and-memory.md#choose-the-simplest-structure))
   7. Gate hot paths against absolute budgets and an agreed regression margin. ([source](practices/engineering-standards/performance-and-memory.md#gate-performance-regressions))
+
+**[Reference Architectures & Per-Language Patterns](practices/engineering-standards/reference-architectures.md)**
+
+- Applies when: designing a new system, schema, CLI, or operator UI before writing code; choosing domain models, wire formats, or interaction patterns across languages; replacing ad-hoc config lists or custom glue with generic, config-driven mechanisms.
+- Signals: `reference architecture`, `backstage catalog`, `generic design`, `avoid reinventing the wheel`, `industry pattern`, `per-language reference`.
+- Path globs (PR gate): `**/catalog-info.yaml`, `**/schema/**`, `**/docs/architecture*`.
+- Key rules:
+  1. Name the established reference pattern or codebase before writing a bespoke schema or workflow. ([source](practices/engineering-standards/reference-architectures.md#rule-of-thumb))
+  2. Build generic, config- and schema-driven mechanisms; never hardcode host names, repo names, or paths in core logic. ([source](practices/engineering-standards/reference-architectures.md#rule-of-thumb))
+  3. Adopt standard wire formats and descriptors (Backstage catalog-info.yaml, OpenTelemetry OTLP, JSON Schema) while keeping the implementation small. ([source](practices/engineering-standards/reference-architectures.md#cross-cutting-domain-models))
+  4. Pick 1-2 reference repositories from the target language stack and follow their boundary and testing idioms. ([source](practices/engineering-standards/reference-architectures.md#per-language-reference-registry))
 
 **[Secure and reliable systems: make the safe path the default](practices/engineering-standards/secure-reliable-systems.md)**
 
