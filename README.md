@@ -348,9 +348,10 @@ published.
 - Applies when: designing a new system, schema, CLI, or operator UI before writing code; choosing domain models, wire formats, or interaction patterns across languages; replacing ad-hoc config lists or custom glue with generic, config-driven mechanisms.
 - Signals: `reference architecture`, `backstage catalog`, `generic design`, `avoid reinventing the wheel`, `industry pattern`, `per-language reference`.
 - Path globs (PR gate): `**/catalog-info.yaml`, `**/schema/**`, `**/docs/architecture*`.
+- Skills: none yet.
 - Key rules:
-  1. Name the established reference pattern or codebase before writing a bespoke schema or workflow. ([source](practices/engineering-standards/reference-architectures.md#rule-of-thumb))
-  2. Build generic, config- and schema-driven mechanisms; never hardcode host names, repo names, or paths in core logic. ([source](practices/engineering-standards/reference-architectures.md#rule-of-thumb))
+  1. Name the established reference pattern or codebase before writing a bespoke schema or workflow. ([source](practices/engineering-standards/reference-architectures.md#rules-of-thumb))
+  2. Build generic, config- and schema-driven mechanisms; never hardcode host names, repo names, or paths in core logic. ([source](practices/engineering-standards/reference-architectures.md#rules-of-thumb))
   3. Adopt standard wire formats and descriptors (Backstage catalog-info.yaml, OpenTelemetry OTLP, JSON Schema) while keeping the implementation small. ([source](practices/engineering-standards/reference-architectures.md#cross-cutting-domain-models))
   4. Pick 1-2 reference repositories from the target language stack and follow their boundary and testing idioms. ([source](practices/engineering-standards/reference-architectures.md#per-language-reference-registry))
 
