@@ -23,6 +23,8 @@ check, the check wins.
    trust boundaries or recovery paths.
 7. Read [Code style and static analysis](code-style-and-static-analysis.md)
    when choosing static checks or enforcing them through hooks and gates.
+8. Read [Reference architectures](reference-architectures.md) before designing
+   a new system, schema, CLI, or UI surface.
 
 ## Practices
 
@@ -35,6 +37,7 @@ check, the check wins.
 | [Domain-driven design](domain-driven-design.md) | Published | Architecture tests, invariant tests, persistence and event contract tests | Language, bounded contexts, context maps, aggregates, entities and values, events, repositories, ports and adapters, ADRs |
 | [Secure and reliable systems](secure-reliable-systems.md) | Published | Authorization and policy tests, parser fuzzing, artifact verification, recovery rehearsals in the service repository | Least privilege, safe construction, isolation, credentials, supply chain, overload, rollout and incident readiness |
 | [Code style and static analysis](code-style-and-static-analysis.md) | Published | Repository-owned format, lint, and type/compile checks; staged-snapshot and full-gate failure fixtures | Language baselines, edit feedback, staged checks, CI parity, safe formatting, shrinking debt baselines, and failure propagation |
+| [Reference architectures](reference-architectures.md) | Published | [Pre-design checklist](reference-architectures.md#checklist) | Per-language reference projects, Backstage `catalog-info.yaml`, OpenTelemetry GenAI semantic conventions, desired-state operations, zero-hardcoding rule |
 
 ## Credits
 
