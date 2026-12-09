@@ -1161,11 +1161,11 @@
       "key_rules": [
         {
           "rule": "Name the established reference pattern or codebase before writing a bespoke schema or workflow.",
-          "source": "practices/engineering-standards/reference-architectures.md#rule-of-thumb"
+          "source": "practices/engineering-standards/reference-architectures.md#rules-of-thumb"
         },
         {
           "rule": "Build generic, config- and schema-driven mechanisms; never hardcode host names, repo names, or paths in core logic.",
-          "source": "practices/engineering-standards/reference-architectures.md#rule-of-thumb"
+          "source": "practices/engineering-standards/reference-architectures.md#rules-of-thumb"
         },
         {
           "rule": "Adopt standard wire formats and descriptors (Backstage catalog-info.yaml, OpenTelemetry OTLP, JSON Schema) while keeping the implementation small.",
@@ -1190,6 +1190,7 @@
         "industry pattern",
         "per-language reference"
       ],
+      "skills": [],
       "title": "Reference Architectures & Per-Language Patterns"
     },
     {

@@ -219,6 +219,9 @@ DOMAIN_DRIVEN_DESIGN_PAGE = ENGINEERING_STANDARDS_DIRECTORY / "domain-driven-des
 DATA_INTENSIVE_PAGE = ENGINEERING_STANDARDS_DIRECTORY / "data-intensive-systems.md"
 SECURE_RELIABLE_PAGE = ENGINEERING_STANDARDS_DIRECTORY / "secure-reliable-systems.md"
 CODE_STYLE_PAGE = ENGINEERING_STANDARDS_DIRECTORY / "code-style-and-static-analysis.md"
+REFERENCE_ARCHITECTURES_PAGE = (
+    ENGINEERING_STANDARDS_DIRECTORY / "reference-architectures.md"
+)
 ENGINEERING_PAGES = (
     API_DESIGN_PAGE,
     OBSERVABILITY_PAGE,
@@ -227,6 +230,7 @@ ENGINEERING_PAGES = (
     DATA_INTENSIVE_PAGE,
     SECURE_RELIABLE_PAGE,
     CODE_STYLE_PAGE,
+    REFERENCE_ARCHITECTURES_PAGE,
 )
 
 
@@ -503,6 +507,7 @@ class PathGlobsTest(unittest.TestCase):
             "practices/engineering-standards/performance-and-memory.md": "src/benchmarks/search.py",
             "practices/engineering-standards/secure-reliable-systems.md": "docs/threat-models/api.md",
             "practices/engineering-standards/code-style-and-static-analysis.md": "config/eslint.config.mjs",
+            "practices/engineering-standards/reference-architectures.md": "services/catalog-info.yaml",
             "testing-in-agentic-engineering.md": "tests/test_index.py",
         }
         # index.json is the generated public path-selection contract.
